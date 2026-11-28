@@ -43,7 +43,6 @@ function! chat#api#Request(messages) abort "{
   let l:config = join(l:curl_config, "\n") . "\n"
   let l:curl_output = system('curl --config -', l:config)
   let l:curl_status = v:shell_error
-
   let l:credential.token = ''
   call delete(l:body_file)
 

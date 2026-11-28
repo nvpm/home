@@ -5,35 +5,36 @@ let s:test = {}
 
 "}
 " plug {
-fu! s:test.nexu(...) "{
+fu! s:test.nail(...) "{
 
-  so autoload/nexu.vim
+  so autoload/safe.vim
+  so autoload/loro.vim
+  so autoload/nail.vim
+  "so plugin/nail.vim
+
+  echo nail#send('hello world from user')
+
+endfu "}
+fu! s:test.loro(...) "{
+
+  so autoload/loro.vim
   "so autoload/safe.vim
 
-  "let config = join([
-  "    \ 'url = "https://jsonplaceholder.typicode.com/posts/1"',
-  "    \ 'request = "GET"',
-  "    \ 'header = "Accept: application/json"',
-  "    \ ], "\n")
-  "let result = nexu#curl(config)
-  "if result.fail
-  "  echo result.error
-  "else
-  "  echo result.response
-  "endif
+  let conf = {}
+  "let conf['max-time'] = '20'
+  let conf['output']   = '/iasj/curl2'           
+  let conf['url']      = 'https://jsonplaceholder.typicode.com/posts/1'
+  let conf['url']      = 'https://wttr.in/'           
+  let latitude  = 50.00
+  let longitude = 50.00
+  let url = 'https://api.open-meteo.com/v1/forecast?'
+  let url.= 'latitude=' ..latitude ..'&'
+  let url.= 'longitude='..longitude..'&'
+  let url.= 'current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m'
+  let conf['url']      = url
 
-   let config = join([
-        \ 'url = "https://wttr.in/florianopolis"',
-        \ 'request = "GET"',
-        \ ], "\n")
-
-  let config = 'url=https://wttr.in/'
-  let config = 'url=https://api.testingapi.com'
-  let config = 'url=https://jsonplaceholder.typicode.com/posts/1'
-  echo '    '  join([],"\n")
-                 
-  let nexu = nexu#curl(config)
-  echo nexu
+  let loro = loro#curl(conf)
+  echo string(loro)
 
 endfu "}
 fu! s:test.gbox(...) "{
@@ -171,7 +172,8 @@ endfu "}
 "}
 " exec {
 
-if 1|call s:test.nexu()|endif
+if 0|call s:test.nail()|endif
+if 1|call s:test.loro()|endif
 if 0|call s:test.gbox()|endif
 if 0|call s:test.arbo()|endif
 if 0|call s:test.nvpm()|endif
