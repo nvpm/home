@@ -5,6 +5,37 @@ let s:test = {}
 
 "}
 " plug {
+fu! s:test.nexu(...) "{
+
+  so autoload/nexu.vim
+  "so autoload/safe.vim
+
+  "let config = join([
+  "    \ 'url = "https://jsonplaceholder.typicode.com/posts/1"',
+  "    \ 'request = "GET"',
+  "    \ 'header = "Accept: application/json"',
+  "    \ ], "\n")
+  "let result = nexu#curl(config)
+  "if result.fail
+  "  echo result.error
+  "else
+  "  echo result.response
+  "endif
+
+   let config = join([
+        \ 'url = "https://wttr.in/florianopolis"',
+        \ 'request = "GET"',
+        \ ], "\n")
+
+  let config = 'url=https://wttr.in/'
+  let config = 'url=https://api.testingapi.com'
+  let config = 'url=https://jsonplaceholder.typicode.com/posts/1'
+  echo '    '  join([],"\n")
+                 
+  let nexu = nexu#curl(config)
+  echo nexu
+
+endfu "}
 fu! s:test.gbox(...) "{
 
   so autoload/gbox.vim
@@ -140,7 +171,8 @@ endfu "}
 "}
 " exec {
 
-if 1|call s:test.gbox()|endif
+if 1|call s:test.nexu()|endif
+if 0|call s:test.gbox()|endif
 if 0|call s:test.arbo()|endif
 if 0|call s:test.nvpm()|endif
 if 0|call s:test.zoom()|endif
