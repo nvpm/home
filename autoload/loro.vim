@@ -20,7 +20,7 @@ fu! loro#talk(...) abort "{
   endif
 
   " Input validation
-  if !a:0|return {'fail':-1,'body':'loro#curl: config argument required'}|endif
+  if !a:0|return {'fail':-2,'body':'loro#curl: config argument required'}|endif
 
   " config padronization
   let conf = loro#conf(a:1)
@@ -28,25 +28,26 @@ fu! loro#talk(...) abort "{
 
   " sets callback function in jobstart options
   let joboptions = {}
-  let CALLBACK = remove(conf,'callback')
-  let joboptions.on_stdout = CALLBACK
-  let joboptions.on_stderr = CALLBACK
+  let CALLBACK = get(conf,'CALLBACK')
+  let joboptions.on_stdout = function('loro#pipe',[CALLBACK])
+  let joboptions.on_stderr = function('loro#pipe',[CALLBACK])
+  let joboptions.on_exit   = function('loro#pipe',[CALLBACK])
 
   " starts curl request
-  let loro = {'fail':0,'body':'curl request sent. Waiting...'}
+  let loro = {'fail':0,'body':'curl request sent'}
   let curl = ['curl','-s','--config','-']
   let loro.job_id = jobstart(curl,joboptions)
 
   if loro.job_id==-1
     return {'fail':1,'body':'curl not executable'}
   elseif loro.job_id==0
-    return {'fail':1,'body':'invalid arguments for curl. Or job table is full'}
+    return {'fail':2,'body':'invalid arguments for curl. Or job table is full'}
   endif
   if !chansend(loro.job_id,conf.body)
-    return {'fail':1,'body':'could not write config string to curl job'}
-  else
-    call chanclose(loro.job_id,'stdin')
+    return {'fail':3,'body':'could not write config string to curl job'}
   endif
+
+  call chanclose(loro.job_id,'stdin')
 
   return loro
 
@@ -64,13 +65,17 @@ fu! loro#conf(...) abort "{
     return {'fail':-1,'body':'curl config must be a non-empty dictionary'}
   endif
 
-  let loro = {'fail':0,'body':'','callback':function('loro#callback')}
-
   let conf = a:1
+  let loro = {'fail':0,'body':''}
 
   " intercepts user's callback funtion if present
   if has_key(conf,'callback')
-    let loro.callback = remove(conf,'callback')
+    let CALLBACK = remove(conf,'callback')
+    if type(CALLBACK)==v:t_string
+      let loro.CALLBACK = function(CALLBACK)
+    elseif type(CALLBACK)==v:t_func
+      let loro.CALLBACK = CALLBACK
+    endif
   endif
 
   " stringyfies conf dictionary according to curl --config requirements
@@ -86,16 +91,36 @@ fu! loro#conf(...) abort "{
       endfor
     endif
   endfor
-  let loro.body.="\n"
+  "let loro.body.="\n"
 
   return loro
 
 endfu "}
+fu! loro#pipe(...) abort "{
 
-" default callback
-fu! loro#callback(...) abort "{
+  let data  = a:3
+  if type(data)==v:t_list
+    let data = join(data)
+  endif
 
-  echo 'hello'
+  if !empty(data)
+    let CALLBACK = a:1
+    let job_id   = a:2
+    let event    = a:4
+    let info = {'event':event,'job_id':job_id}
+    if event=='stdout'
+      let info.fail = 0
+      let info.body = data
+    elseif event=='stderr'
+      let info.fail = 1
+      let info.body = data
+    elseif event=='exit'
+      let info.fail = -1
+      let info.body = 'curl exited with code '..data
+      let info.code = data
+    endif
+    if type(CALLBACK)==v:t_func|call CALLBACK(info)|endif
+  endif
 
 endfu "}
 
