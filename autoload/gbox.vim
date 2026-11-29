@@ -26,7 +26,7 @@ fu! gbox#push(...) abort "{
   if safe.empty
     return gbox#echo({
           \ 'fail':1,
-          \ 'echo':"nvpm/gbox: safe file's empty",
+          \ 'body':"nvpm/gbox: safe file's empty",
           \ })
   endif
 
@@ -39,12 +39,12 @@ fu! gbox#push(...) abort "{
   if v:shell_error
     return gbox#echo({
           \ 'fail':1,
-          \ 'echo':'nvpm/gbox: unable to compare branches'
+          \ 'body':'nvpm/gbox: unable to compare branches'
           \ })
   elseif !str2nr(ahead)
     return gbox#echo({
           \ 'fail':1,
-          \ 'echo':'nvpm/gbox: nothing to push'
+          \ 'body':'nvpm/gbox: nothing to push'
           \ })
   endif
 
@@ -59,13 +59,13 @@ fu! gbox#push(...) abort "{
   if v:shell_error
     return gbox#echo({
           \ 'fail':1,
-          \ 'echo':'gbox: git credential approval failed'
+          \ 'body':'gbox: git credential approval failed'
           \ })
   endif
 
   " pushes
   let echo = {}
-  let echo.echo = system(pushcmd)
+  let echo.body = system(pushcmd)
   let echo.fail = v:shell_error
 
   " rejects temporary credentials
@@ -80,7 +80,7 @@ fu! gbox#echo(...) abort "{
 
   echo "\n"
   exec 'echohl '.(obj.fail ? 'NVPMGboxFail' : 'NVPMGboxPass')
-  echon obj.echo
+  echon obj.body
   echohl None
 
   return obj.fail
