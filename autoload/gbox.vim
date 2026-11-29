@@ -49,7 +49,7 @@ fu! gbox#push(...) abort "{
   endif
 
   let pushcmd = s:cache..' '.g:gbox_pushcmd.' '.remote.' '.branch
-  let content = 'url='.safe.content."\n\n"
+  let content = 'url='.safe.body."\n\n"
   let approve = s:cache..' credential approve'
   let reject  = s:cache..' credential reject'
 

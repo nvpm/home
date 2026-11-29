@@ -123,36 +123,3 @@ fu! loro#pipe(...) abort "{
   endif
 
 endfu "}
-
-finish
-
-fu! line#data(...) abort "{
-
-  if type(a:2)==1 " string in vim
-    let data = a:2
-  elseif type(a:2)==3 " list in neovim
-    let data = join(a:2)
-  else
-    return
-  endif
-  if !empty(data)
-    let data = split(data,',',1)
-    let g:line.git.branch   = empty(data[0])?'gitless':data[0]
-    let g:line.git.modified = data[1]+0
-    let g:line.git.staged   = data[2]+0
-    if g:line.git.bone!=line#gitb()
-      call line#draw()
-    endif
-  endif
-
-endfu "}
-    let opt = {}
-    if s:nvim
-      if g:line.git.job|return|endif
-      let opt.on_stdout = function('line#data')
-      let g:line.git.job = jobstart(g:line.bash,opt)
-    else
-      if g:line.git.job=~'.*run'|return|endif
-      let opt.out_cb = function('line#data')
-      let g:line.git.job = job_start(g:line.bash,opt)
-    endif
