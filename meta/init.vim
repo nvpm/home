@@ -6,10 +6,21 @@ let s:test = {}
 "}
 " plug {
 fu! CallBack(...)
-  let file = 'file'
-  echo a:1
-  "call writefile([string(a:1)],file,'a')
+  echo a:000
 endfu
+fu! s:test.axio(...) "{
+
+  so autoload/axio.vim
+
+  let axio = {}
+  let axio.exec = 'ls'
+  let axio.flag = {}
+  let axio.targ = 'plugin'
+  let axio.xhub = 'CallBack'
+
+  call axio#exec(axio)
+
+endfu "}
 fu! s:test.loro(...) "{
 
   so autoload/loro.vim
@@ -178,9 +189,10 @@ endfu "}
 "}
 " exec {
 
+if 1|call s:test.axio()|endif
 if 0|call s:test.nail()|endif
 if 0|call s:test.loro()|endif
-if 1|call s:test.gbox()|endif
+if 0|call s:test.gbox()|endif
 if 0|call s:test.arbo()|endif
 if 0|call s:test.nvpm()|endif
 if 0|call s:test.zoom()|endif

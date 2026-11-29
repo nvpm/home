@@ -7,11 +7,6 @@ if empty($NVPMHOME)
 endif
 let s:home = $NVPMHOME..'/loro/'
 
-fu! loro#init(...) abort "{
-
-  let g:loro = {}
-
-endfu "}
 fu! loro#talk(...) abort "{
 
   " prerequisite validation
