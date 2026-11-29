@@ -50,9 +50,9 @@ fu! s:test.gbox(...) "{
 
   so autoload/safe.vim
 
-  let g:gbox_safefile = '/iasj/empty.gpg'
-  let g:gbox_safefile = '/iasj/cryp/git.gpg'
-  let g:gbox_pushcmd  = 'push --force'
+  "let g:gbox_safefile = '/iasj/empty.gpg'
+  "let g:gbox_safefile = '/iasj/cryp/git.gpg'
+  "let g:gbox_pushcmd  = 'push --force'
 
   call gbox#push()
 
@@ -179,8 +179,8 @@ endfu "}
 " exec {
 
 if 0|call s:test.nail()|endif
-if 1|call s:test.loro()|endif
-if 0|call s:test.gbox()|endif
+if 0|call s:test.loro()|endif
+if 1|call s:test.gbox()|endif
 if 0|call s:test.arbo()|endif
 if 0|call s:test.nvpm()|endif
 if 0|call s:test.zoom()|endif
