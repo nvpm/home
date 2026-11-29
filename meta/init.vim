@@ -5,6 +5,32 @@ let s:test = {}
 
 "}
 " plug {
+fu! s:callback(...)
+  echo a:000
+endfu
+fu! s:test.loro(...) "{
+
+  so autoload/loro.vim
+  "so autoload/safe.vim
+
+  let conf = {}
+  let latitude  = 50.00
+  let longitude = 50.00
+  let url = 'https://api.open-meteo.com/v1/forecast?'
+  let url.= 'latitude=' ..latitude ..'&'
+  let url.= 'longitude='..longitude..'&'
+  let url.= 'current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m'
+  "let conf['url']      = 'https://wttr.in/'           
+  let conf['url']      = url
+  let conf['url']      = 'https://jsonplaceholder.typicode.com/posts/1'
+  "let conf['output']   = 'file'           
+  let conf['callback'] = function("<SID>callback")
+  let conf['ax-time'] = '20'
+
+  let loro = loro#talk(conf)
+  echo loro
+
+endfu "}
 fu! s:test.nail(...) "{
 
   so autoload/safe.vim
@@ -13,28 +39,6 @@ fu! s:test.nail(...) "{
   "so plugin/nail.vim
 
   echo nail#send('hello world from user')
-
-endfu "}
-fu! s:test.loro(...) "{
-
-  so autoload/loro.vim
-  "so autoload/safe.vim
-
-  let conf = {}
-  "let conf['max-time'] = '20'
-  let conf['output']   = '/iasj/curl2'           
-  let conf['url']      = 'https://jsonplaceholder.typicode.com/posts/1'
-  let conf['url']      = 'https://wttr.in/'           
-  let latitude  = 50.00
-  let longitude = 50.00
-  let url = 'https://api.open-meteo.com/v1/forecast?'
-  let url.= 'latitude=' ..latitude ..'&'
-  let url.= 'longitude='..longitude..'&'
-  let url.= 'current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m'
-  let conf['url']      = url
-
-  let loro = loro#curl(conf)
-  echo string(loro)
 
 endfu "}
 fu! s:test.gbox(...) "{

@@ -7,64 +7,95 @@ if empty($NVPMHOME)
 endif
 let s:home = $NVPMHOME..'/loro/'
 
-fu! loro#curl(...) abort "{
+fu! loro#init(...) abort "{
 
-  " Prerequisite validation 
+  let g:loro = {}
+
+endfu "}
+fu! loro#talk(...) abort "{
+
+  " prerequisite validation
   if !executable('curl')
     return {'fail':-1,'body': 'curl executable not found'}
   endif
 
-  " Input validation 
+  " Input validation
   if !a:0|return {'fail':-1,'body':'loro#curl: config argument required'}|endif
+
+  " config padronization
   let conf = loro#conf(a:1)
-  if empty(conf)
-    return {'fail':-1,'body': 'loro#curl: curl configuration is empty'}
+  if conf.fail|return conf|endif
+
+  " sets callback function in jobstart options
+  let joboptions = {}
+  let CALLBACK = remove(conf,'callback')
+  let joboptions.on_stdout = CALLBACK
+  let joboptions.on_stderr = CALLBACK
+
+  " starts curl request
+  let loro = {'fail':0,'body':'curl request sent. Waiting...'}
+  let curl = ['curl','-s','--config','-']
+  let loro.job_id = jobstart(curl,joboptions)
+
+  if loro.job_id==-1
+    return {'fail':1,'body':'curl not executable'}
+  elseif loro.job_id==0
+    return {'fail':1,'body':'invalid arguments for curl. Or job table is full'}
+  endif
+  if !chansend(loro.job_id,conf.body)
+    return {'fail':1,'body':'could not write config string to curl job'}
+  else
+    call chanclose(loro.job_id,'stdin')
   endif
 
-  " Transport execution 
-  let body = system('curl -s --config -',conf)
-  let fail = v:shell_error
+  return loro
 
-  if fail|return {'fail':fail,'body':body}|endif
-
-  return {'fail':0,'body':body}
+  " vim implementation
+  "let loro.job = job_start(['curl','-s','--config','-'],joboptions)
+  "call ch_sendraw(job_getchannel(loro.job),conf)
+  "call ch_close_in(job_getchannel(loro.job))
 
 endfu "}
 fu! loro#conf(...) abort "{
 
-  if !a:0||type(a:1)==v:t_string|return a:1|endif
-
-  let input = a:1
-  let conf = ''
-  if type(input)==v:t_dict
-    let breakline = 0
-    for key in keys(input)
-      let item = input[key]
-      if type(item)==v:t_number&&item "{
-        let conf.= key.."\n"
-        let breakline+=1
-        continue
-      endif "}
-      if type(item)==v:t_string       "{
-        let conf.= key..'="'..item..'"'.."\n"
-        let breakline+=1
-        continue
-      endif "}
-      if type(item)==v:t_list         "{
-        for elem in item
-          "let elem = substitute(elem, '"', '\\"', 'g')
-          let conf.= key..'="'..elem..'"'.."\n"
-        endfor
-        let breakline+=1
-      endif "}
-    endfor
-    let conf.=breakline?"\n":''
-  endif
-  if type(input)==v:t_list
-    let conf = join(conf,"\n")."\n"
+  " input validation
+  if !a:0|return {'fail':-1,'body':'loro#conf: no arguments passed'}|endif
+  if type(a:1)!=v:t_dict||empty(a:1)
+    return {'fail':-1,'body':'curl config must be a non-empty dictionary'}
   endif
 
-  return conf
+  let loro = {'fail':0,'body':'','callback':function('loro#callback')}
+
+  let conf = a:1
+
+  " intercepts user's callback funtion if present
+  if has_key(conf,'callback')
+    let loro.callback = remove(conf,'callback')
+  endif
+
+  " stringyfies conf dictionary according to curl --config requirements
+  for key in keys(conf)
+    let item = conf[key]
+    if type(item)==v:t_number&&item
+      let loro.body.= key.."\n"
+    elseif type(item)==v:t_string
+      let loro.body.= key..'="'..item..'"'.."\n"
+    elseif type(item)==v:t_list
+      for elem in item
+        let loro.body.= key..'="'..elem..'"'.."\n"
+      endfor
+    endif
+  endfor
+  let loro.body.="\n"
+
+  return loro
+
+endfu "}
+
+" default callback
+fu! loro#callback(...) abort "{
+
+  echo 'hello'
 
 endfu "}
 
