@@ -18,8 +18,7 @@ fu! s:xhub(...) "{
 
     let xhub = {}
     let xhub.exec = 'ls autoload'
-    let xhub.func = function("CallBack")
-    let xhub.func = 'CallBack'
+    let xhub.flag = '-l'
     let xhub.func = function("<SID>xhub")
 
     call xhub#exec(xhub)

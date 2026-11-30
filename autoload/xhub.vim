@@ -33,7 +33,8 @@ endfu "}
 fu! xhub#exec(...) abort"{
 
   " requirements validation
-  if !a:0|return 1|else|let xhub=a:1|endif
+  if !a:0|return 1|endif
+  let xhub = a:1
   if !has_key(xhub,'exec')|return 2|endif
   if type(xhub.exec)!=v:t_string&&type(xhub.exec)!=v:t_list|return 3|endif
   if !has_key(xhub,'func')|return 4|endif
@@ -55,5 +56,8 @@ fu! xhub#exec(...) abort"{
     call chansend(id,xhub.send)
     call chanclose(id,'stdin')
   endif
+
+endfu"}
+fu! xhub#norm(...) abort"{
 
 endfu"}
