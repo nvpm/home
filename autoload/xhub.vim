@@ -8,32 +8,38 @@ endif
 let s:home = $NVPMHOME..'/xhub/'
 
 fu! xhub#chan(...) dict "{
-  " @PARAMS: chan-id,data,event
+
+  " @PARAMS: chan-id,data,event 
+  " on_exit: data carries exit code
+  if a:0!=3|return|endif
   let [chan,data,event] = a:000
 
-  " data normalization
+  " received data normalization 
   let data = type(data)==v:t_list?join(data,"\n"):data
 
-  if !has_key(self,'exit')
-    let self.exit = {}
-  endif
+  " self.exit normalization     
+  if !has_key(self,'exit')|let self.exit = {}|endif
+
+  " returns colleted data       
   if event=='exit'
-    " data holds exit code
     let self.exit.code = str2nr(data)
-      if type(self.func)==v:t_string
-        return call(self.func,[self])
-      elseif type(self.func)==v:t_func
-        return function(self.func)(self)
-      else
-        return
-      endif
+    return function(self.func)(self)
   endif
+
+  " updates self.exit's stdout or stderr
   let self.exit[event] = data
 
 endfu "}
 fu! xhub#exec(...) abort"{
 
-  let xhub = a:1
+  " requirements validation
+  if !a:0|return 1|else|let xhub=a:1|endif
+  if !has_key(xhub,'exec')|return 2|endif
+  if type(xhub.exec)!=v:t_string&&type(xhub.exec)!=v:t_list|return 3|endif
+  if !has_key(xhub,'func')|return 4|endif
+  if type(xhub.func)==v:t_string&&!exists('*'..xhub.func)|return 5|endif
+
+  " jobstart's configuration
   let conf = {}
   let conf.on_stdout = function('xhub#chan',xhub)
   let conf.on_stderr = function('xhub#chan',xhub)
@@ -41,8 +47,11 @@ fu! xhub#exec(...) abort"{
   let conf.stdout_buffered = v:true
   let conf.stderr_buffered = v:true
 
+  " jobstart's execution
   let id = jobstart(xhub.exec,conf)
-  if id>0&&has_key(xhub,'send')
+  if id<=0|return 6| endif
+
+  if has_key(xhub,'send')
     call chansend(id,xhub.send)
     call chanclose(id,'stdin')
   endif

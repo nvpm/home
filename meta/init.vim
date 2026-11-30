@@ -12,18 +12,17 @@ fu! s:xhub(...) "{
 
   if a:0
     let xhub = a:1
-    echo xhub.exit
+    echo xhub
   else
     so autoload/xhub.vim
 
     let xhub = {}
-    let xhub.exec = 'l autoload'
-    let xhub.func = function("<SID>xhub")
+    let xhub.exec = 'ls autoload'
+    let xhub.func = function("CallBack")
     let xhub.func = 'CallBack'
+    let xhub.func = function("<SID>xhub")
 
     call xhub#exec(xhub)
-    "echo xhub
-    sleep 1
 
   endif
 
