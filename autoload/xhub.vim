@@ -20,9 +20,13 @@ fu! xhub#chan(...) dict "{
   if event=='exit'
     " data holds exit code
     let self.exit.code = str2nr(data)
-    if has_key(self,'func')
-      return call(self.func,[self])
-    endif
+      if type(self.func)==v:t_string
+        return call(self.func,[self])
+      elseif type(self.func)==v:t_func
+        return function(self.func)(self)
+      else
+        return
+      endif
   endif
   let self.exit[event] = data
 
