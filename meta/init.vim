@@ -5,20 +5,35 @@ let s:test = {}
 
 "}
 " plug {
-fu! CallBack(...)
-  echo a:000
-endfu
-fu! s:test.axio(...) "{
+fu! CallBack(...) "{
+  "let data = a:1.exit
+  "echo  'code  :'.. trim(string(data.code)  ).."\n"
+  "  \ ..'stdout:'.. trim(string(data.stdout)).."\n"
+  "  \ ..'stderr:'.. trim(string(data.stderr))
+endfu "}
+fu! s:test.xhub(...) "{
 
-  so autoload/axio.vim
+  so autoload/xhub.vim
 
-  let axio = {}
-  let axio.exec = 'ls'
-  let axio.flag = {}
-  let axio.targ = 'plugin'
-  let axio.xhub = 'CallBack'
+  "let xhub.exec = 'grep ello'
+  "let xhub.send = "abc\ncdf\nhello world\nmnp\n"
+  "let xhub.exec = 'grep hello'
+  "let xhub.send = "hello world\nhello again\ngoodbye\n"
+  "let xhub.exec = 'grep -i hello'
+  "let xhub.send = "Hello\nHELLO\nworld\n"
+  "let xhub.exec = 'grep missing'
+  "let xhub.send = "hello\nworld\n"
+  "let xhub.exec = 'grep -c hello'
+  "let xhub.send = "hello\nworld\nhello again\n"
+  "let xhub.exec = 'grep -v hello'
+  "let xhub.send = "hello\nworld\ngoodbye\n"
 
-  call axio#exec(axio)
+  let xhub = {}
+  let xhub.exec = 'ls autoload'
+  "let xhub.func = 'CallBack'
+
+  call xhub#exec(xhub)
+  "echo xhub
 
 endfu "}
 fu! s:test.loro(...) "{
@@ -189,7 +204,7 @@ endfu "}
 "}
 " exec {
 
-if 1|call s:test.axio()|endif
+if 1|call s:test.xhub()|endif
 if 0|call s:test.nail()|endif
 if 0|call s:test.loro()|endif
 if 0|call s:test.gbox()|endif
