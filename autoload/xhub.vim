@@ -15,7 +15,7 @@ fu! xhub#chan(...) dict "{
   let [chan,data,event] = a:000
 
   " received data normalization 
-  let data = type(data)==v:t_list?join(data,"\n"):data
+  "let data = type(data)==v:t_list?join(data,"\n"):data
 
   " self.exit normalization     
   if !has_key(self,'exit')|let self.exit = {}|endif
@@ -40,13 +40,21 @@ fu! xhub#exec(...) abort"{
   if !has_key(xhub,'func')|return 4|endif
   if type(xhub.func)==v:t_string&&!exists('*'..xhub.func)|return 5|endif
 
+  let xhub.buff = has_key(xhub,'buff')&&xhub.buff
+
   " jobstart's configuration
   let conf = {}
-  let conf.on_stdout = function('xhub#chan',xhub)
-  let conf.on_stderr = function('xhub#chan',xhub)
-  let conf.on_exit   = function('xhub#chan',xhub)
-  let conf.stdout_buffered = v:true
-  let conf.stderr_buffered = v:true
+  if xhub.buff 
+    let conf.on_stdout = function('xhub#chan',xhub)
+    let conf.on_stderr = function('xhub#chan',xhub)
+    let conf.on_exit   = function('xhub#chan',xhub)
+    let conf.stdout_buffered = xhub.buff
+    let conf.stderr_buffered = xhub.buff
+  else
+    let conf.on_stdout = function(xhub.func)
+    let conf.on_stderr = function(xhub.func)
+    let conf.on_exit   = function(xhub.func)
+  endif
 
   " jobstart's execution
   let id = jobstart(xhub.exec,conf)
@@ -56,8 +64,5 @@ fu! xhub#exec(...) abort"{
     call chansend(id,xhub.send)
     call chanclose(id,'stdin')
   endif
-
-endfu"}
-fu! xhub#norm(...) abort"{
 
 endfu"}

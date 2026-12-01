@@ -1,11 +1,11 @@
 " meta/init.vim
 " plug {
-fu! CallBack(...) "{
+fu! s:hail(...) "{
 
-  let data = a:1.exit
-  echo  'code  :'.. trim(string(data.code)  ).."\n"
-    \ ..'stdout:'.. trim(string(data.stdout)).."\n"
-    \ ..'stderr:'.. trim(string(data.stderr))
+  so autoload/xhub.vim
+  so autoload/hail.vim
+
+  call hail#send()
 
 endfu "}
 fu! s:xhub(...) "{
@@ -17,9 +17,10 @@ fu! s:xhub(...) "{
     so autoload/xhub.vim
 
     let xhub = {}
-    let xhub.exec = 'ls autoload'
-    let xhub.flag = '-l'
+    let xhub.exec = 'tree .git'
+    let xhub.buff = 0
     let xhub.func = function("<SID>xhub")
+    let xhub.func = function("CallBack")
 
     call xhub#exec(xhub)
 
@@ -76,7 +77,8 @@ endfu "}
 "}
 " exec {
 
-if 1|call s:xhub()|endif
+if 1|call s:hail()|endif
+if 0|call s:xhub()|endif
 if 0|call s:nail()|endif
 if 0|call s:loro()|endif
 if 0|call s:gbox()|endif
