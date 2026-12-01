@@ -15,7 +15,7 @@ fu! xhub#chan(...) dict "{
   let [chan,data,event] = a:000
 
   " received data normalization 
-  "let data = type(data)==v:t_list?join(data,"\n"):data
+  let data = type(data)==v:t_list?join(data,"\n"):data
 
   " self.exit normalization     
   if !has_key(self,'exit')|let self.exit = {}|endif
@@ -23,7 +23,7 @@ fu! xhub#chan(...) dict "{
   " returns colleted data       
   if event=='exit'
     let self.exit.code = str2nr(data)
-    return function(self.func)(self)
+    return function(self.func)(self.exit)
   endif
 
   " updates self.exit's stdout or stderr

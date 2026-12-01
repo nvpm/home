@@ -3,12 +3,16 @@ fu! hail#send(...) abort "{
 
   let file = '/iasj/cryp/gpt.gpg'
   let credentials = safe#open(file)
+  if credentials.fail
+    return
+  endif
+  let credentials = credentials.body
   let request = {}
-  let request.model = 'openai/gpt-oss-20b'
+  let request.model = 'gpt-5'
   let request.input = 'hello world'
   let request.max_output_tokens = 1000
   let request = json_encode(request)
-  let url = 'https://api.groq.com/openai/v1/responses'
+  let url = 'https://api.openai.com/v1/responses'
 
   let curl = {}
   let curl.exec = split('curl --config -')
@@ -17,6 +21,7 @@ fu! hail#send(...) abort "{
   let curl.buff = 1
 
   call xhub#exec(curl)
+  unlet curl.send
 
   return
 
@@ -26,19 +31,19 @@ fu! hail#conf(...) abort "{
   let [url,request,credentials]=a:000
 
   let url         = hail#norm(url)
-  "let request     = hail#norm(request)
-  "let credentials = hail#norm(credentials)
+  let request     = hail#norm(request)
+  let credentials = hail#norm(credentials)
 
   let config  = ['silent']
   let config += ['show-error']
   let config += ['fail-with-body']
   let config += ['request="POST"']
   let config += ['header="Content-Type: application/json"']
-  "let config += ['header="Authorization: Bearer'..credentials..'"']
-  "let config += ['url="'..url..'"']
-  "let config += ['json="'..request..'"']
+  let config += ['header="Authorization: Bearer '..credentials..'"']
+  let config += ['url="'..url..'"']
+  let config += ['json="'..request..'"']
 
-  return config
+  return join(config,"\n").."\n"
 
 endfu "}
 fu! hail#norm(...) abort "{
@@ -51,7 +56,8 @@ fu! hail#norm(...) abort "{
   return value
 endfu "}
 fu! hail#xhub(...) abort "{
-  echo a:000
+  echo a:1
+
 endfu "}
 
 "fu! hail#conf(...) abort "{
