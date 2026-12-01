@@ -1,5 +1,20 @@
 " meta/init.vim
 " plug {
+fu! s:safe(...) "{
+
+  so autoload/safe.vim
+  so autoload/xhub.vim
+
+  let safe = {}
+  let safe.file = 'safe.gpg'
+  let safe.func = 'safe#echo'
+  let failed = safe#open(safe)
+
+  if failed==-11
+    echo "\n"..'callback function: "'..safe.func..'" does not exists'
+  endif
+
+endfu "}
 fu! s:hail(...) "{
 
   so autoload/xhub.vim
@@ -50,37 +65,10 @@ fu! s:loro(...) "{
   let loro = loro#talk(conf)
 
 endfu "}
-fu! s:nail(...) "{
-
-  so autoload/safe.vim
-  so autoload/loro.vim
-  so autoload/nail.vim
-  "so plugin/nail.vim
-
-  echo nail#send('hello world from user')
-
-endfu "}
-fu! s:gbox(...) "{
-
-  so autoload/gbox.vim
-  "so plugin/gbox.vim
-
-  so autoload/safe.vim
-
-  "let g:gbox_safefile = '/iasj/empty.gpg'
-  "let g:gbox_safefile = '/iasj/cryp/git.gpg'
-  "let g:gbox_pushcmd  = 'push --force'
-
-  call gbox#push()
-
-endfu "}
 "}
 " exec {
 
-if 1|call s:hail()|endif
-if 0|call s:xhub()|endif
-if 0|call s:nail()|endif
-if 0|call s:loro()|endif
-if 0|call s:gbox()|endif
+if 1|call s:safe()|endif
+finish
 
 "}

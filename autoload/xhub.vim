@@ -20,25 +20,25 @@ fu! xhub#buff(...) dict "{
   " self.exit normalization     
   if !has_key(self,'exit')|let self.exit = {}|endif
 
-  " returns colleted data       
-  if event=='exit'
-    let self.exit.code = str2nr(data)
-    return function(self.func)(self.exit)
-  endif
-
   " updates self.exit's stdout or stderr
   let self.exit[event] = data
+
+  " relays back colleted data       
+  if event=='exit'
+    let self.exit.exit = str2nr(self.exit.exit)
+    return function(self.func)(remove(self,'exit'))
+  endif
 
 endfu "}
 fu! xhub#exec(...) abort"{
 
   " requirements validation
-  if !a:0|return 1|endif
+  if !a:0|return -1|endif
   let xhub = a:1
-  if !has_key(xhub,'exec')|return 2|endif
-  if type(xhub.exec)!=v:t_string&&type(xhub.exec)!=v:t_list|return 3|endif
-  if !has_key(xhub,'func')|return 4|endif
-  if type(xhub.func)==v:t_string&&!exists('*'..xhub.func)|return 5|endif
+  if !has_key(xhub,'exec')|return -2|endif
+  if type(xhub.exec)!=v:t_string&&type(xhub.exec)!=v:t_list|return -3|endif
+  if !has_key(xhub,'func')|return -4|endif
+  if type(xhub.func)==v:t_string&&!exists('*'..xhub.func)|return -5|endif
 
   let xhub.buff = has_key(xhub,'buff')&&xhub.buff
 
@@ -58,7 +58,7 @@ fu! xhub#exec(...) abort"{
 
   " jobstart's execution
   let id = jobstart(xhub.exec,conf)
-  if id<=0|return 6| endif
+  if id<=0|return -6| endif
 
   if has_key(xhub,'send')
     call chansend(id,xhub.send)

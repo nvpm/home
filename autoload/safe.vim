@@ -3,37 +3,44 @@ let _SAFEAUTO_=1
 
 fu! safe#open(...) abort "{
 
-  if !a:0|return {'fail':1,'body':'nvpm.safe: requires a file path'}|endif
+  if !a:0               | return -1 | endif
+  if !executable('gpg') | return -2 | endif
 
-  if !executable('gpg')
-    return {'fail': 1,'body':'nvpm.safe: "gpg" executable not found'}
-  endif
-    
-  let file = a:1
-  if !filereadable(file)
-    return {'fail': 1, 'body': 'nvpm.safe: safe file "'.file.'" not found'}
-  endif
-  let key = inputsecret('Input safe key: ')
+  let safe = a:1
+  if !has_key(safe,'file')||!filereadable(safe.file)|return -3|endif
 
-  if empty(key)
-    unlet key
-    return {'fail': 1, 'body': 'nvpm.safe: safe opening cancelled'}
+  let msg = ''
+  if exists('g:zoom.size.l')
+    let msg = repeat(' ',g:zoom.size.l)
   endif
+  let msg.= 'Input safe key: ' 
+  let key = inputsecret(msg)
+
+  if empty(key)|return -4|endif
 
   let open = 'gpg --quiet --no-symkey-cache --batch '
         \ . '--pinentry-mode loopback --passphrase-fd 0 '
-        \ . '--decrypt ' . shellescape(file)
+        \ . '--decrypt ' . shellescape(safe.file)
 
-  let body = system(open, key . "\n")
-
-  if v:shell_error
-    return {'fail': 1, 'body': "nvpm.safe: safe opening failed. Wrong key?"}
+  if !has_key(safe,'func')
+    let content = system(open, key . "\n")
+    if v:shell_error|return -5|endif
+    return content
   endif
 
-  unlet key
+  " async operation
+  let opensafe = {}
+  let opensafe.exec = open
+  let opensafe.send = key
+  let opensafe.func = safe.func
+  let opensafe.buff = 1
 
-  "let body = substitute(body, '[\r\n]\+$', '', '')
+  let failed = xhub#exec(opensafe)
+  return (failed!=0)*(-6+failed)
 
-  return {'fail': 0, 'body': body,'empty':empty(body)}
+endfu "}
+fu! safe#echo(...) abort "{
+
+  echo a:1
 
 endfu "}
