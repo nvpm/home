@@ -39,8 +39,3 @@ fu! safe#open(...) abort "{
   return (failed!=0)*(-6+failed)
 
 endfu "}
-fu! safe#echo(...) abort "{
-
-  echo a:1
-
-endfu "}

@@ -1,18 +1,18 @@
 " meta/init.vim
 " plug {
+let s:data = {}
+fu! CallBack(...)
+  echo a:1 s:data
+endfu
 fu! s:safe(...) "{
 
   so autoload/safe.vim
   so autoload/xhub.vim
 
-  let safe = {}
-  let safe.file = 'safe.gpg'
-  let safe.func = 'safe#echo'
-  let failed = safe#open(safe)
-
-  if failed==-11
-    echo "\n"..'callback function: "'..safe.func..'" does not exists'
-  endif
+  let s:data = {}
+  let s:data.file = 'safe.gpg'
+  let s:data.func = 'CallBack'
+  echo safe#open(s:data)
 
 endfu "}
 fu! s:hail(...) "{

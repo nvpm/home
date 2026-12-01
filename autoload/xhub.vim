@@ -20,10 +20,10 @@ fu! xhub#buff(...) dict "{
   " self.exit normalization     
   if !has_key(self,'exit')|let self.exit = {}|endif
 
-  " updates self.exit's stdout or stderr
+  " catches whichever event's data available
   let self.exit[event] = data
 
-  " relays back colleted data       
+  " relays back colleted data once it's finished
   if event=='exit'
     let self.exit.exit = str2nr(self.exit.exit)
     return function(self.func)(remove(self,'exit'))
@@ -65,4 +65,4 @@ fu! xhub#exec(...) abort"{
     call chanclose(id,'stdin')
   endif
 
-endfu"}
+endfu "}
