@@ -7,7 +7,7 @@ if empty($NVPMHOME)
 endif
 let s:home = $NVPMHOME..'/xhub/'
 
-fu! xhub#chan(...) dict "{
+fu! xhub#buff(...) dict "{
 
   " @PARAMS: chan-id,data,event 
   " on_exit: data carries exit code
@@ -45,9 +45,9 @@ fu! xhub#exec(...) abort"{
   " jobstart's configuration
   let conf = {}
   if xhub.buff 
-    let conf.on_stdout = function('xhub#chan',xhub)
-    let conf.on_stderr = function('xhub#chan',xhub)
-    let conf.on_exit   = function('xhub#chan',xhub)
+    let conf.on_stdout = function('xhub#buff',xhub)
+    let conf.on_stderr = function('xhub#buff',xhub)
+    let conf.on_exit   = function('xhub#buff',xhub)
     let conf.stdout_buffered = xhub.buff
     let conf.stderr_buffered = xhub.buff
   else
