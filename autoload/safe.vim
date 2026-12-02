@@ -3,24 +3,16 @@ let _SAFEAUTO_=1
 
 fu! safe#open(...) abort "{
 
-  if !a:0               | return -1 | endif
-  if !executable('gpg') | return -2 | endif
+  if !executable('gpg') | return -1 | endif
+  if !a:0 | return -2 | endif
+  let safe = type(a:1)==v:t_string ? {'file':a:1} : a:1
+  if type(safe)!=v:t_dict|return -3|endif
+  if !has_key(safe,'file')||!filereadable(safe.file)|return -4|endif
 
-  let safe = a:1
-  if !has_key(safe,'file')||!filereadable(safe.file)|return -3|endif
+  let key = safe#user()
+  if empty(key)|return -5|endif
 
-  let msg = ''
-  if exists('g:zoom.size.l')
-    let msg = repeat(' ',g:zoom.size.l)
-  endif
-  let msg.= 'Input safe key: ' 
-  let key = inputsecret(msg)
-
-  if empty(key)|return -4|endif
-
-  let open = 'gpg --quiet --no-symkey-cache --batch '
-        \ . '--pinentry-mode loopback --passphrase-fd 0 '
-        \ . '--decrypt ' . shellescape(safe.file)
+  let open = safe#comm(safe.file)
 
   if !has_key(safe,'func')
     let content = system(open, key . "\n")
@@ -37,5 +29,22 @@ fu! safe#open(...) abort "{
 
   let failed = xhub#exec(opensafe)
   return (failed!=0)*(-6+failed)
+
+endfu "}
+fu! safe#user(...) abort "{
+
+  let msg = ''
+  if exists('g:zoom.size.l')
+    let msg = repeat(' ',g:zoom.size.l)
+  endif
+  let msg.= 'Input safe key: ' 
+  return inputsecret(msg)
+
+endfu "}
+fu! safe#comm(...) abort "{
+
+  return 'gpg --quiet --no-symkey-cache --batch '
+        \ . '--pinentry-mode loopback --passphrase-fd 0 '
+        \ . '--decrypt ' . shellescape(a:1)
 
 endfu "}

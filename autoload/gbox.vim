@@ -18,19 +18,9 @@ fu! gbox#init(...) abort "{
 endfu "}
 fu! gbox#push(...) abort "{
 
-  let safe = {}
-  let safe.file = g:gbox_safefile
-  " retrieves safe's content
   let safe = safe#open(g:gbox_safefile)
 
-  if safe|return -1|endif
-
-  if safe.empty
-    return gbox#echo({
-          \ 'fail':1,
-          \ 'body':"nvpm/gbox: safe file's empty",
-          \ })
-  endif
+  if empty(safe)|return -1|endif
 
   let remote = g:gbox_remote
   let branch = g:gbox_branch
@@ -40,12 +30,12 @@ fu! gbox#push(...) abort "{
 
   if v:shell_error
     return gbox#echo({
-          \ 'fail':1,
+          \ 'fail':-2,
           \ 'body':'nvpm/gbox: unable to compare branches'
           \ })
   elseif !str2nr(ahead)
     return gbox#echo({
-          \ 'fail':1,
+          \ 'fail':-3,
           \ 'body':'nvpm/gbox: nothing to push'
           \ })
   endif
@@ -60,7 +50,7 @@ fu! gbox#push(...) abort "{
 
   if v:shell_error
     return gbox#echo({
-          \ 'fail':1,
+          \ 'fail':-4,
           \ 'body':'gbox: git credential approval failed'
           \ })
   endif
@@ -74,6 +64,9 @@ fu! gbox#push(...) abort "{
   call system(reject,content)
 
   return gbox#echo(echo)
+
+endfu "}
+fu! gbox#xhub(...) abort "{
 
 endfu "}
 fu! gbox#echo(...) abort "{

@@ -7,7 +7,9 @@ endfu
 fu! s:gbox(...) "{
 
   so autoload/gbox.vim
-  "so autoload/safe.vim
+  so autoload/safe.vim
+
+  call gbox#push()
 
 endfu "}
 fu! s:safe(...) "{
