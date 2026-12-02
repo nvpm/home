@@ -18,9 +18,9 @@ fu! gbox#init(...) abort "{
 endfu "}
 fu! gbox#push(...) abort "{
 
-  let safe = safe#open(g:gbox_safefile)
+  let url = safe#open(g:gbox_safefile)
 
-  if empty(safe)|return -1|endif
+  if empty(url)|return -1|endif
 
   let remote = g:gbox_remote
   let branch = g:gbox_branch
@@ -41,7 +41,7 @@ fu! gbox#push(...) abort "{
   endif
 
   let pushcmd = s:cache..' '.g:gbox_pushcmd.' '.remote.' '.branch
-  let content = 'url='.safe.body."\n\n"
+  let content = 'url='.url."\n\n"
   let approve = s:cache..' credential approve'
   let reject  = s:cache..' credential reject'
 
