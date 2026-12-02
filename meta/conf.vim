@@ -280,8 +280,8 @@ call add(line_skeleton.feet.r,['user','%m %l,%v/%p%%'])
 "}
 " zoom {
 
-"set noruler
-"set noshowcmd
+set noruler
+set noshowcmd
 "set noshowmode
 
 "let _ZOOMAUTO_ = 1
@@ -295,7 +295,7 @@ let zoom_pushline = 1
 let zoom_height   = -4
 let zoom_width    = 80
 
-nmap <silent>mz :Zoom<cr>
+nmap <silent>mz :Zoom<cr>:set noruler<cr>:set noshowcmd<cr>
 
 "}
 " text {

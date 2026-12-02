@@ -10,7 +10,7 @@ fu! safe#open(...) abort "{
   if !has_key(safe,'file')||!filereadable(safe.file)|return -4|endif
 
   let key = safe#user()
-  if empty(key)|return -5|endif
+  if empty(key)|return -4|endif
 
   let open = safe#comm(safe.file)
 
