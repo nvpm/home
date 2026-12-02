@@ -41,7 +41,6 @@ fu! s:xhub(...) "{
 
     let xhub = {}
     let xhub.exec = 'tree .git'
-    let xhub.buff = 0
     let xhub.func = function("<SID>xhub")
     let xhub.func = function("CallBack")
 

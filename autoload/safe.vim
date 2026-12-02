@@ -25,7 +25,6 @@ fu! safe#open(...) abort "{
   let opensafe.exec = open
   let opensafe.send = key
   let opensafe.func = safe.func
-  let opensafe.buff = 1
 
   let failed = xhub#exec(opensafe)
   return (failed!=0)*(-6+failed)

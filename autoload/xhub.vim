@@ -40,21 +40,13 @@ fu! xhub#exec(...) abort"{
   if !has_key(xhub,'func')|return -4|endif
   if type(xhub.func)==v:t_string&&!exists('*'..xhub.func)|return -5|endif
 
-  let xhub.buff = has_key(xhub,'buff')&&xhub.buff
-
   " jobstart's configuration
   let conf = {}
-  if xhub.buff 
-    let conf.on_stdout = function('xhub#buff',xhub)
-    let conf.on_stderr = function('xhub#buff',xhub)
-    let conf.on_exit   = function('xhub#buff',xhub)
-    let conf.stdout_buffered = xhub.buff
-    let conf.stderr_buffered = xhub.buff
-  else
-    let conf.on_stdout = function(xhub.func)
-    let conf.on_stderr = function(xhub.func)
-    let conf.on_exit   = function(xhub.func)
-  endif
+  let conf.on_stdout = function('xhub#buff',xhub)
+  let conf.on_stderr = function('xhub#buff',xhub)
+  let conf.on_exit   = function('xhub#buff',xhub)
+  let conf.stdout_buffered = 1
+  let conf.stderr_buffered = 1
 
   " jobstart's execution
   let id = jobstart(xhub.exec,conf)

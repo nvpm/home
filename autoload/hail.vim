@@ -18,7 +18,6 @@ fu! hail#send(...) abort "{
   let curl.exec = split('curl --config -')
   let curl.send = hail#conf(url,request,credentials)
   let curl.func = 'hail#xhub'
-  let curl.buff = 1
 
   call xhub#exec(curl)
   unlet curl.send
