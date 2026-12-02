@@ -2,8 +2,27 @@
 " plug {
 let s:data = {}
 fu! CallBack(...)
-  echo a:1 s:data
+  echo 'hello    ' a:1
 endfu
+fu! s:xhub(...) "{
+
+  so autoload/xhub.vim
+
+  "let xhub = {}
+  "let xhub.exec = 'ls meta'
+  "let xhub.func = 'CallBack'
+  "call xhub#exec(xhub)
+  
+  let xhub = {}
+  let xhub.pipe = []
+  let xhub.pipe+= [{'exec':'mkdir -p folder/'}]
+  let xhub.pipe+= [{'exec':'touch folder/{a,b,c}','feed':1}]
+  let xhub.pipe+= [{'exec':'ls folder'}]
+  let xhub.func = 'CallBack'
+
+  call xhub#pipe(xhub)
+
+endfu "}
 fu! s:gbox(...) "{
 
   so autoload/gbox.vim
@@ -29,24 +48,6 @@ fu! s:hail(...) "{
   so autoload/hail.vim
 
   call hail#send()
-
-endfu "}
-fu! s:xhub(...) "{
-
-  if a:0
-    let xhub = a:1
-    echo xhub
-  else
-    so autoload/xhub.vim
-
-    let xhub = {}
-    let xhub.exec = 'tree .git'
-    let xhub.func = function("<SID>xhub")
-    let xhub.func = function("CallBack")
-
-    call xhub#exec(xhub)
-
-  endif
 
 endfu "}
 fu! s:loro(...) "{
@@ -75,7 +76,7 @@ endfu "}
 "}
 " exec {
 
-call s:gbox()
+call s:xhub()
 finish
 call s:safe()
 
