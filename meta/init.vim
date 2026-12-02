@@ -4,6 +4,12 @@ let s:data = {}
 fu! CallBack(...)
   echo a:1 s:data
 endfu
+fu! s:gbox(...) "{
+
+  so autoload/gbox.vim
+  "so autoload/safe.vim
+
+endfu "}
 fu! s:safe(...) "{
 
   so autoload/safe.vim
@@ -68,7 +74,8 @@ endfu "}
 "}
 " exec {
 
-if 1|call s:safe()|endif
+call s:gbox()
 finish
+call s:safe()
 
 "}

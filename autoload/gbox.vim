@@ -18,10 +18,12 @@ fu! gbox#init(...) abort "{
 endfu "}
 fu! gbox#push(...) abort "{
 
+  let safe = {}
+  let safe.file = g:gbox_safefile
   " retrieves safe's content
   let safe = safe#open(g:gbox_safefile)
 
-  if safe.fail|return gbox#echo(safe)|endif
+  if safe|return -1|endif
 
   if safe.empty
     return gbox#echo({

@@ -70,7 +70,7 @@ let nvpm_autocmds = 1
 let nvpm_termlist = 0
 let nvpm_termkeep = 0
 let nvpm_termexit = 1
-let nvpm_termmode = 0
+let nvpm_termmode = 2
 
 let nvpm_filetree = 1
 let nvpm_invasive = 0
@@ -82,9 +82,9 @@ hi arbokeyw guifg=#aa7700 gui=bold
 
 " NvpmTerm maps {
 
-  nnoremap mgl :wa<cr>:NvpmTerm git --no-pager log --all --graph --oneline<cr>
-  nnoremap mgd :wa<cr>:NvpmTerm git --no-pager diff<cr>
-  nnoremap mgs :wa<cr>:NvpmTerm git status<cr>
+  nnoremap mgl :wa<cr>:NvpmTerm git --no-pager log --graph --oneline -n 10<cr>
+  nnoremap mgd :wa<cr>:NvpmTerm git --no-pager diff<cr><c-\><c-n>gg
+  nnoremap mgs :wa<cr>:NvpmTerm git status -s <cr>
   nnoremap mgg :wa<cr>:NvpmTerm tig<cr>
   nnoremap mf  :wa<cr>:NvpmTerm ranger<cr>
   nnoremap mgR :wa<cr>:!git restore .<cr>
